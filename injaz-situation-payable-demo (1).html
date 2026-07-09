@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprint Situation Payable — Démo INJAZ</title>
+<style>
+  :root{
+    --bg:#f6f5f2;
+    --card:#ffffff;
+    --ink:#1f2521;
+    --ink-soft:#5b645d;
+    --line:#e3e1db;
+    --accent:#2f4f3f;
+
+    --ok-bg:#e6f2e9;
+    --ok-fg:#276b45;
+    --ok-dot:#3a9a63;
+
+    --warn-bg:#fbf0dd;
+    --warn-fg:#8a5a10;
+    --warn-dot:#d99a30;
+
+    --bad-bg:#f7e6e4;
+    --bad-fg:#a13c30;
+    --bad-dot:#c9463a;
+
+    --grey-bg:#eceae5;
+    --grey-fg:#666f68;
+    --grey-dot:#9aa19b;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    padding:18px 18px 14px;
+    background:var(--accent);
+    color:#fff;
+  }
+  .topbar .brand{
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    opacity:0.75;
+    margin-bottom:4px;
+  }
+  .topbar .titlerow{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .topbar h1{
+    font-size:18px;
+    margin:0;
+    font-weight:650;
+  }
+  .demo-badge{
+    font-size:10px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    background:rgba(255,255,255,0.16);
+    padding:3px 8px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+  .scenario-line{
+    font-size:11px;
+    color:rgba(255,255,255,0.8);
+    margin-top:6px;
+    font-style:italic;
+  }
+
+  /* ---------- Screen nav (back button) ---------- */
+  .screennav{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 18px 0;
+  }
+  .backbtn{
+    background:none;
+    border:none;
+    color:var(--accent);
+    font-size:14px;
+    font-weight:600;
+    padding:4px 0;
+    cursor:pointer;
+    display:none;
+  }
+  .backbtn.show{ display:inline-flex; align-items:center; gap:4px; }
+
+  /* ---------- Screens ---------- */
+  .screen{
+    display:none;
+    padding:16px 18px 90px;
+    flex:1;
+    animation:fadein 0.18s ease;
+  }
+  .screen.active{ display:block; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .screen-title{
+    font-size:15px;
+    font-weight:700;
+    margin:4px 0 14px;
+    color:var(--ink);
+  }
+
+  /* ---------- Card ---------- */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:14px;
+  }
+
+  .field{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    padding:9px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .field:last-child{ border-bottom:none; }
+  .field .label{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    flex-shrink:0;
+    max-width:44%;
+  }
+  .field .value{
+    font-size:13.5px;
+    font-weight:600;
+    text-align:right;
+    color:var(--ink);
+  }
+
+  /* ---------- Status pill ---------- */
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:11.5px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+  .pill .dot{ width:7px; height:7px; border-radius:50%; }
+
+  .pill.ok{ background:var(--ok-bg); color:var(--ok-fg); }
+  .pill.ok .dot{ background:var(--ok-dot); }
+
+  .pill.warn{ background:var(--warn-bg); color:var(--warn-fg); }
+  .pill.warn .dot{ background:var(--warn-dot); }
+
+  .pill.bad{ background:var(--bad-bg); color:var(--bad-fg); }
+  .pill.bad .dot{ background:var(--bad-dot); }
+
+  .pill.grey{ background:var(--grey-bg); color:var(--grey-fg); }
+  .pill.grey .dot{ background:var(--grey-dot); }
+
+  /* ---------- Tag: FAIT / SIMULATION / A CONFIRMER ---------- */
+  .tag{
+    font-size:9.5px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    padding:2px 7px;
+    border-radius:5px;
+    display:inline-block;
+  }
+  .tag.fait{ background:#dfeee4; color:#276b45; }
+  .tag.simulation{ background:#fdeed7; color:#8a5a10; }
+  .tag.aconfirmer{ background:#e7e5e0; color:#6a716b; }
+  .tag.averifier{ background:#fbf0dd; color:#8a5a10; }
+  .tag.pret{ background:#dfeee4; color:#276b45; }
+  .tag.manquant{ background:#f7e6e4; color:#a13c30; }
+
+  /* ---------- Diagnostic screen ---------- */
+  .diag-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .diag-cell{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px;
+    text-align:center;
+  }
+  .diag-cell .num{
+    display:block;
+    font-size:22px;
+    font-weight:800;
+    color:var(--ink);
+    line-height:1.1;
+  }
+  .diag-cell.bad .num{ color:var(--bad-fg); }
+  .diag-cell.warn .num{ color:var(--warn-fg); }
+  .diag-cell.ok .num{ color:var(--ok-fg); }
+  .diag-cell .lbl{
+    display:block;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    line-height:1.3;
+  }
+  .compare-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:9px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .compare-row:last-child{ border-bottom:none; }
+  .compare-row .pname{
+    font-size:12.5px;
+    color:var(--ink);
+    font-weight:600;
+  }
+  .impact-list{
+    margin:0;
+    padding-left:18px;
+    font-size:12.5px;
+    color:var(--ink);
+    line-height:1.6;
+  }
+  .priority-card{
+    background:var(--card);
+    border:1px solid var(--bad-fg);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:14px;
+  }
+  .priority-card.resolved{
+    border-color:var(--ok-dot);
+  }
+  .priority-card .eyebrow{
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--bad-fg);
+    margin-bottom:8px;
+  }
+  .priority-card.resolved .eyebrow{ color:var(--ok-fg); }
+  .priority-card .pname{
+    font-size:14.5px;
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .priority-card .impact-title{
+    font-size:11.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    color:var(--ink-soft);
+    margin:10px 0 4px;
+  }
+  .priority-card .action-txt{
+    background:#f3f1ec;
+    border-radius:10px;
+    padding:11px;
+    font-size:13px;
+    line-height:1.4;
+    margin-top:10px;
+  }
+
+  /* ---------- Priority action box ---------- */
+  .priority-box{
+    background:#fbf6ec;
+    border:1px solid #ecdfc0;
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:14px;
+  }
+  .priority-box .eyebrow{
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:#8a5a10;
+    margin-bottom:6px;
+  }
+  .priority-box .txt{
+    font-size:13.5px;
+    color:var(--ink);
+    line-height:1.4;
+    margin-bottom:10px;
+  }
+  .priority-meta{
+    display:flex;
+    gap:18px;
+    font-size:11.5px;
+    color:var(--ink-soft);
+  }
+  .priority-meta b{ color:var(--ink); font-weight:650; }
+
+  /* ---------- Buttons (nav) ---------- */
+  .navbtns{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .navbtn{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:14px;
+    font-weight:650;
+    color:var(--ink);
+    cursor:pointer;
+    text-align:left;
+    transition:border-color 0.15s, transform 0.1s;
+  }
+  .navbtn:active{ transform:scale(0.98); }
+  .navbtn:hover{ border-color:var(--accent); }
+  .navbtn .chev{ color:var(--ink-soft); font-size:16px; }
+  .navbtn .sub{
+    display:block;
+    font-size:11.5px;
+    font-weight:500;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+
+  /* ---------- Table (screen 2) ---------- */
+  .tablewrap{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--card);
+  }
+  table{
+    border-collapse:collapse;
+    width:100%;
+    min-width:640px;
+    font-size:12px;
+  }
+  thead th{
+    background:#eef0ec;
+    color:var(--ink-soft);
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    padding:9px 10px;
+    text-align:left;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:10px 10px;
+    border-top:1px solid var(--line);
+    vertical-align:top;
+    color:var(--ink);
+  }
+  tbody tr:nth-child(even){ background:#fbfbfa; }
+  td.passage{ font-weight:700; white-space:nowrap; }
+  td.impact{ color:var(--bad-fg); font-weight:600; }
+
+  .scroll-hint{
+    font-size:11px;
+    color:var(--ink-soft);
+    text-align:center;
+    margin-top:8px;
+  }
+
+  /* ---------- Blockage screen ---------- */
+  .block-card .field .value{ text-align:right; }
+  .action-line{
+    background:#f3f1ec;
+    border-radius:10px;
+    padding:12px;
+    font-size:13px;
+    line-height:1.4;
+    margin-top:4px;
+  }
+  .action-line .lbl{
+    font-size:10.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:var(--ink-soft);
+    display:block;
+    margin-bottom:4px;
+  }
+
+  .btn-primary{
+    width:100%;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:14px;
+    font-size:14.5px;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:6px;
+    transition:opacity 0.15s, transform 0.1s;
+  }
+  .btn-primary:active{ transform:scale(0.98); }
+  .btn-primary:disabled{
+    background:#b9c2bc;
+    cursor:default;
+  }
+  .btn-primary.done{
+    background:var(--ok-dot);
+  }
+
+  /* ---------- Pack screen blocks ---------- */
+  .pack-grid{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .pack-block{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:5px solid var(--grey-dot);
+    border-radius:12px;
+    padding:13px 14px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:8px;
+    transition:border-color 0.2s;
+  }
+  .pack-block .pill{ white-space:normal; text-align:left; }
+  .pack-block .num{
+    font-size:11px;
+    color:var(--ink-soft);
+    font-weight:700;
+    margin-right:8px;
+  }
+  .pack-block .name{
+    font-size:13.5px;
+    font-weight:650;
+    color:var(--ink);
+  }
+  .pack-block.ready{ border-left-color:var(--ok-dot); }
+  .pack-block.warn{ border-left-color:var(--warn-dot); }
+  .pack-block.bad{ border-left-color:var(--bad-dot); }
+  .pack-block.grey{ border-left-color:var(--grey-dot); }
+
+  /* ---------- Footer disclaimer ---------- */
+  .disclaimer{
+    max-width:480px;
+    margin:0 auto;
+    padding:16px 18px 26px;
+    font-size:11px;
+    line-height:1.5;
+    color:var(--ink-soft);
+    text-align:center;
+    border-top:1px solid var(--line);
+    background:var(--bg);
+  }
+
+  .section-note{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin:-6px 0 14px;
+    line-height:1.4;
+  }
+
+  .goal-line{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:-8px 0 14px;
+    line-height:1.4;
+    font-weight:600;
+  }
+
+  .flash{
+    position:fixed;
+    left:50%;
+    bottom:24px;
+    transform:translateX(-50%) translateY(10px);
+    background:var(--ink);
+    color:#fff;
+    font-size:12.5px;
+    font-weight:600;
+    padding:10px 18px;
+    border-radius:30px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.2s, transform 0.2s;
+    z-index:50;
+    white-space:nowrap;
+  }
+  .flash.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">Démo — Sprint Situation Payable</div>
+    <div class="titlerow">
+      <h1>INJAZ PROJETS</h1>
+      <span class="demo-badge">Démo externe</span>
+    </div>
+    <div class="scenario-line">Scénario simulé — à confirmer avec INJAZ</div>
+  </div>
+
+  <div class="screennav">
+    <button class="backbtn" id="backBtn" onclick="goToScreen('s1')">‹ Retour</button>
+  </div>
+
+  <!-- ============ ÉCRAN 1 — SITUATION PAYABLE ============ -->
+  <div class="screen active" id="s1">
+    <div class="screen-title">Situation Payable</div>
+    <p class="goal-line">But&nbsp;: rendre une situation plus rapidement prête à validation.</p>
+
+    <div class="card">
+      <div class="field"><span class="label">Chantier</span><span class="value">Tassoultante — Zone Est</span></div>
+      <div class="field"><span class="label">Marché</span><span class="value">AEP — Lot Conduites</span></div>
+      <div class="field"><span class="label">Situation</span><span class="value">En préparation</span></div>
+      <div class="field"><span class="label">Travaux concernés</span><span class="value"><span class="tag aconfirmer">À renseigner</span></span></div>
+      <div class="field"><span class="label">Pièces prêtes</span><span class="value"><span class="tag aconfirmer">À confirmer</span></span></div>
+      <div class="field"><span class="label">Blocages actifs</span><span class="value">1 <span class="tag simulation" style="margin-left:4px;">Démo</span></span></div>
+      <div class="field"><span class="label">Responsable</span><span class="value">À affecter</span></div>
+      <div class="field"><span class="label">Échéance</span><span class="value">À fixer</span></div>
+    </div>
+
+    <div class="priority-box">
+      <div class="eyebrow">Action prioritaire</div>
+      <div class="txt">Identifier et obtenir la pièce critique nécessaire à la complétude du dossier.</div>
+      <div class="priority-meta">
+        <span>Responsable&nbsp;<b>À affecter</b></span>
+        <span>Échéance&nbsp;<b>À fixer</b></span>
+      </div>
+    </div>
+
+    <div class="navbtns">
+      <button class="navbtn" onclick="goToScreen('s6')" style="border-color:#c9a86c;">
+        <span>Diagnostic automatique
+          <span class="sub">Exigé vs Disponible — écarts détectés</span>
+        </span>
+        <span class="chev">›</span>
+      </button>
+      <button class="navbtn" onclick="goToScreen('s7')">
+        <span>Exigé vs Disponible
+          <span class="sub">Comparer les pièces attendues aux pièces disponibles</span>
+        </span>
+        <span class="chev">›</span>
+      </button>
+      <button class="navbtn" onclick="goToScreen('s2')">
+        <span>Pièces
+          <span class="sub">Passages cash et pièces critiques</span>
+        </span>
+        <span class="chev">›</span>
+      </button>
+      <button class="navbtn" onclick="goToScreen('s3')">
+        <span>Blocages
+          <span class="sub">Fiche de blocage en cours</span>
+        </span>
+        <span class="chev">›</span>
+      </button>
+      <button class="navbtn" onclick="goToScreen('s4')">
+        <span>Pack Situation
+          <span class="sub">État de complétude du dossier</span>
+        </span>
+        <span class="chev">›</span>
+      </button>
+      <button class="navbtn" onclick="goToScreen('s5')">
+        <span>Sortie du sprint
+          <span class="sub">Livrable de fin de sprint</span>
+        </span>
+        <span class="chev">›</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ ÉCRAN 2 — PIÈCES ============ -->
+  <div class="screen" id="s2">
+    <div class="screen-title">Pièces</div>
+    <p class="section-note">Statuts de démonstration — aucune donnée réelle du chantier INJAZ.</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Passage cash</th>
+            <th>Pièce critique</th>
+            <th>Statut</th>
+            <th>Détenteur probable</th>
+            <th>Validation probable</th>
+            <th>Impact si absente</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="passage">Travail exécuté</td>
+            <td>Cahier / relevé chantier</td>
+            <td><span class="tag aconfirmer">À confirmer</span></td>
+            <td>Équipe chantier</td>
+            <td>Conducteur</td>
+            <td class="impact">Preuve faible</td>
+          </tr>
+          <tr>
+            <td class="passage">Travail caché</td>
+            <td>Relevé contradictoire</td>
+            <td><span class="tag aconfirmer">À confirmer</span></td>
+            <td>Entreprise / topo</td>
+            <td>MOE</td>
+            <td class="impact">Quantités difficiles à défendre</td>
+          </tr>
+          <tr>
+            <td class="passage">Métré</td>
+            <td>Métré des travaux</td>
+            <td><span class="tag aconfirmer">À confirmer</span></td>
+            <td>Métreur / conducteur</td>
+            <td>MOE</td>
+            <td class="impact">Attachement incomplet</td>
+          </tr>
+          <tr>
+            <td class="passage">Conformité</td>
+            <td>Rapport d'essai</td>
+            <td id="tableConformiteTag"><span class="tag manquant">Manquant</span></td>
+            <td>Laboratoire / à confirmer</td>
+            <td>MOE</td>
+            <td class="impact" id="tableConformiteImpact">Acceptation technique ralentie</td>
+          </tr>
+          <tr>
+            <td class="passage">Valorisation</td>
+            <td>Attachement</td>
+            <td><span class="tag aconfirmer">À confirmer</span></td>
+            <td>Entreprise</td>
+            <td>MOE / MO</td>
+            <td class="impact">Décompte ralenti</td>
+          </tr>
+          <tr>
+            <td class="passage">Paiement</td>
+            <td>Situation + justificatifs</td>
+            <td><span class="tag aconfirmer">À confirmer</span></td>
+            <td>Entreprise</td>
+            <td>MOE / MO</td>
+            <td class="impact">Acompte retardé</td>
+          </tr>
+          <tr>
+            <td class="passage">Clôture</td>
+            <td>Plans de récolement</td>
+            <td><span class="tag aconfirmer">À confirmer</span></td>
+            <td>Entreprise / IGT</td>
+            <td>MOE / MO</td>
+            <td class="impact">Réception définitive ralentie</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">← Faire glisser pour voir toutes les colonnes →</p>
+  </div>
+
+  <!-- ============ ÉCRAN 3 — BLOCAGES ============ -->
+  <div class="screen" id="s3">
+    <div class="screen-title">Blocage — Fiche de démonstration</div>
+
+    <div class="card block-card">
+      <div class="field"><span class="label">Chantier</span><span class="value">Tassoultante — Zone Est</span></div>
+      <div class="field"><span class="label">Travaux</span><span class="value">Tronçon de conduite posé</span></div>
+      <div class="field"><span class="label">Étape cash</span><span class="value">Préparation attachement</span></div>
+      <div class="field"><span class="label">Pièce attendue</span><span class="value">Rapport d'essai</span></div>
+      <div class="field">
+        <span class="label">Statut</span>
+        <span class="value" id="blockStatusPill">
+          <span class="pill bad"><span class="dot"></span>Manquant</span>
+        </span>
+      </div>
+      <div class="field"><span class="label">Détenteur probable</span><span class="value">Laboratoire / à confirmer</span></div>
+      <div class="field"><span class="label">Impact</span><span class="value" id="blockImpactValue">Conformité non sécurisée</span></div>
+      <div class="field"><span class="label">Responsable</span><span class="value">À affecter</span></div>
+      <div class="field"><span class="label">Échéance</span><span class="value">À fixer</span></div>
+      <div class="field"><span class="label">Confiance</span><span class="value"><span class="tag simulation">Hypothèse de démo</span></span></div>
+    </div>
+
+    <ul class="impact-list" id="blockImpactList" style="margin:-6px 0 14px;">
+      <li>Conformité non sécurisée</li>
+      <li>Attachement à vérifier</li>
+      <li>Situation non prête</li>
+    </ul>
+
+    <div class="action-line" id="actionLine">
+      <span class="lbl">Action</span>
+      <span id="actionText">Identifier le détenteur réel, récupérer le rapport, le vérifier, puis le rattacher au tronçon concerné.</span>
+    </div>
+
+    <button class="btn-primary" id="receiveBtn" onclick="markReceived()">Marquer comme reçu</button>
+    <button class="btn-primary" id="verifyBtn" onclick="markVerified()" style="display:none; background:var(--accent);">Vérifié et rattaché</button>
+  </div>
+
+  <!-- ============ ÉCRAN 4 — PACK SITUATION ============ -->
+  <div class="screen" id="s4">
+    <div class="screen-title">Pack Situation</div>
+    <p class="section-note">État de complétude du dossier — vue de démonstration.</p>
+
+    <div class="pack-grid">
+      <div class="pack-block grey" data-block="1">
+        <span><span class="num">1</span><span class="name">Périmètre travaux</span></span>
+        <span class="pill grey"><span class="dot"></span>Non renseigné dans la démo</span>
+      </div>
+      <div class="pack-block grey" data-block="2">
+        <span><span class="num">2</span><span class="name">Preuves terrain</span></span>
+        <span class="pill grey"><span class="dot"></span>Non renseigné dans la démo</span>
+      </div>
+      <div class="pack-block grey" data-block="3">
+        <span><span class="num">3</span><span class="name">Quantités / métrés</span></span>
+        <span class="pill grey"><span class="dot"></span>Non renseigné dans la démo</span>
+      </div>
+      <div class="pack-block bad" data-block="4" id="conformiteBlock">
+        <span><span class="num">4</span><span class="name">Conformité</span></span>
+        <span class="pill bad" id="conformitePill"><span class="dot"></span>Bloquant</span>
+      </div>
+      <div class="pack-block grey" data-block="5">
+        <span><span class="num">5</span><span class="name">Attachement</span></span>
+        <span class="pill grey"><span class="dot"></span>Non renseigné dans la démo</span>
+      </div>
+      <div class="pack-block warn" data-block="6" id="situationBlock">
+        <span><span class="num">6</span><span class="name">Situation</span></span>
+        <span class="pill warn" id="situationPill"><span class="dot"></span>Incomplète</span>
+      </div>
+      <div class="pack-block grey" data-block="7">
+        <span><span class="num">7</span><span class="name">Blocages résiduels</span></span>
+        <span class="pill grey"><span class="dot"></span>Non renseigné dans la démo</span>
+      </div>
+    </div>
+
+    <button class="navbtn" style="margin-top:14px;" onclick="goToScreen('s5')">
+      <span>Sortie du sprint
+        <span class="sub">Livrable de fin de sprint</span>
+      </span>
+      <span class="chev">›</span>
+    </button>
+  </div>
+
+  <!-- ============ ÉCRAN 5 — SORTIE DU SPRINT ============ -->
+  <div class="screen" id="s5">
+    <div class="screen-title">Sortie du sprint</div>
+    <p class="section-note">Livrable de fin de sprint — synthèse de démonstration, à valider avec les équipes terrain.</p>
+
+    <div class="card">
+      <div class="field">
+        <span class="label">Pack Situation</span>
+        <span class="value" id="sortiePackPill"><span class="pill warn"><span class="dot"></span>Non prêt</span></span>
+      </div>
+      <div class="field">
+        <span class="label">Pièces manquantes</span>
+        <span class="value" id="sortiePiecesManquantes">Rapport d'essai (Conformité)</span>
+      </div>
+      <div class="field">
+        <span class="label">Autres pièces</span>
+        <span class="value">Non renseigné dans la démo</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <span class="label">Action</span>
+        <span class="value">Obtenir le rapport d'essai et le rattacher au tronçon</span>
+      </div>
+      <div class="field">
+        <span class="label">Responsable</span>
+        <span class="value">À affecter</span>
+      </div>
+      <div class="field">
+        <span class="label">Échéance</span>
+        <span class="value">À fixer</span>
+      </div>
+    </div>
+
+    <p class="section-note">Ce livrable évoluera automatiquement à mesure que les pièces du Pack Situation sont reçues et vérifiées.</p>
+  </div>
+
+  <!-- ============ ÉCRAN 6 — DIAGNOSTIC AUTOMATIQUE ============ -->
+  <div class="screen" id="s6">
+    <div class="screen-title">Diagnostic automatique</div>
+    <p class="section-note">Comparaison Exigé vs Disponible — calculée à partir des pièces déclarées dans la démo.</p>
+
+    <div class="diag-grid" id="diagCounts"><!-- rempli par le moteur --></div>
+
+    <div class="card">
+      <div class="screen-title" style="font-size:13px; margin-bottom:8px;">Comparaison pièce par pièce</div>
+      <div id="diagCompare"><!-- rempli par le moteur --></div>
+    </div>
+
+    <div class="priority-card" id="diagPriority"><!-- rempli par le moteur --></div>
+
+    <p class="section-note">Ce diagnostic se recalcule automatiquement dès qu'une pièce change de statut dans la démo.</p>
+  </div>
+
+  <!-- ============ ÉCRAN 7 — EXIGÉ VS DISPONIBLE ============ -->
+  <div class="screen" id="s7">
+    <div class="screen-title">Exigé vs Disponible</div>
+    <p class="section-note">Scénario simulé sur un chantier AEP réel — la disponibilité des pièces ne reflète pas l'état réel du chantier INJAZ.</p>
+
+    <div class="card">
+      <div class="field"><span class="label">Pièce</span><span class="value">Cahier / relevé chantier</span></div>
+      <div class="field"><span class="label">Exigence</span><span class="value">À confirmer selon les pièces contractuelles applicables</span></div>
+      <div class="field"><span class="label">Disponibilité</span><span class="value"><span class="pill ok"><span class="dot"></span>Disponible — simulation</span></span></div>
+      <div class="field"><span class="label">Impact</span><span class="value">Preuve terrain disponible dans le scénario</span></div>
+      <div class="field"><span class="label">Action suivante</span><span class="value">Rattacher au travail concerné</span></div>
+    </div>
+
+    <div class="card">
+      <div class="field"><span class="label">Pièce</span><span class="value">Relevé contradictoire</span></div>
+      <div class="field"><span class="label">Exigence</span><span class="value">Applicable aux ouvrages ou quantités nécessitant un constat contradictoire</span></div>
+      <div class="field"><span class="label">Disponibilité</span><span class="value"><span class="pill grey"><span class="dot"></span>À confirmer — simulation</span></span></div>
+      <div class="field"><span class="label">Impact</span><span class="value">Quantités à sécuriser</span></div>
+      <div class="field"><span class="label">Action suivante</span><span class="value">Vérifier l'existence du relevé et son rattachement au travail concerné</span></div>
+    </div>
+
+    <div class="card">
+      <div class="field"><span class="label">Pièce</span><span class="value">Métré des travaux</span></div>
+      <div class="field"><span class="label">Exigence</span><span class="value">Base de quantification</span></div>
+      <div class="field"><span class="label">Disponibilité</span><span class="value"><span class="pill ok"><span class="dot"></span>Disponible — simulation</span></span></div>
+      <div class="field"><span class="label">Impact</span><span class="value">Base de valorisation disponible dans le scénario</span></div>
+      <div class="field"><span class="label">Action suivante</span><span class="value">Rapprocher le métré du périmètre de travaux concerné</span></div>
+    </div>
+
+    <div class="card priority-card" id="edRapportCard">
+      <div class="eyebrow">Pièce critique</div>
+      <div class="field"><span class="label">Pièce</span><span class="value">Rapport d'essai</span></div>
+      <div class="field"><span class="label">Exigence</span><span class="value">Applicable selon le CPS et la nature exacte des travaux</span></div>
+      <div class="field"><span class="label">Disponibilité</span><span class="value" id="edRapportPill"><span class="pill bad"><span class="dot"></span>Manquant — simulation</span></span></div>
+      <div class="field"><span class="label">Impact</span><span class="value" id="edRapportImpact">Conformité non sécurisée dans le scénario</span></div>
+      <div class="field"><span class="label">Action suivante</span><span class="value" id="edRapportAction">Identifier le détenteur réel → récupérer le document → vérifier son applicabilité → vérifier son contenu → rattacher au travail concerné</span></div>
+      <button class="btn-primary" style="margin-top:10px;" onclick="goToScreen('s3')">Voir le blocage</button>
+    </div>
+
+    <div class="card">
+      <div class="field"><span class="label">Pièce</span><span class="value">Attachement</span></div>
+      <div class="field"><span class="label">Exigence</span><span class="value">Pièce pivot de constat et de valorisation</span></div>
+      <div class="field"><span class="label">Disponibilité</span><span class="value"><span class="pill warn"><span class="dot"></span>À vérifier — simulation</span></span></div>
+      <div class="field"><span class="label">Impact</span><span class="value">Situation non finalisée dans le scénario</span></div>
+      <div class="field"><span class="label">Action suivante</span><span class="value">Contrôler la complétude et le rattachement des pièces nécessaires</span></div>
+    </div>
+
+    <div class="card">
+      <div class="field"><span class="label">Pièce</span><span class="value">Situation + justificatifs</span></div>
+      <div class="field"><span class="label">Exigence</span><span class="value">Dossier de valorisation périodique</span></div>
+      <div class="field"><span class="label">Disponibilité</span><span class="value"><span class="pill warn"><span class="dot"></span>Incomplet — simulation</span></span></div>
+      <div class="field"><span class="label">Impact</span><span class="value">Dossier non prêt à validation interne</span></div>
+      <div class="field"><span class="label">Action suivante</span><span class="value">Traiter les écarts amont avant validation interne</span></div>
+    </div>
+
+    <div class="card">
+      <div class="field"><span class="label">Pièce</span><span class="value">Plans de récolement</span></div>
+      <div class="field"><span class="label">Exigence</span><span class="value">Pièce de réception et de clôture selon les obligations contractuelles applicables</span></div>
+      <div class="field"><span class="label">Disponibilité</span><span class="value"><span class="pill grey"><span class="dot"></span>En préparation — simulation</span></span></div>
+      <div class="field"><span class="label">Impact</span><span class="value">Aucun blocage automatique sur la situation mensuelle dans cette démo</span></div>
+      <div class="field"><span class="label">Action suivante</span><span class="value">Maintenir la préparation progressive du dossier de récolement</span></div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    Démonstration externe — ne reflète pas l'état réel du chantier INJAZ.<br>
+    Objectif&nbsp;: montrer la logique de suivi entre travaux exécutés, pièces critiques, attachement, situation et paiement.
+  </div>
+
+  <div class="flash" id="flash"></div>
+</div>
+
+<script>
+  // =========================================================
+  // MOTEUR "EXIGÉ VS DISPONIBLE" — démonstration, sans backend
+  // =========================================================
+  // 1. Le système connaît les pièces attendues (liste ci-dessous).
+  // 2. Il connaît leur disponibilité déclarée dans la démo (status).
+  // 3. Il compare exigé vs disponible à chaque rendu (computeCounts).
+  // 4. Il détecte les écarts (pièces != disponible/prêt).
+  // 5. Chaque pièce porte les impacts qu'elle génère si absente.
+  // 6. L'action prioritaire est générée à partir de la 1ère pièce bloquante.
+  // 7-9. Les boutons de la fiche blocage font évoluer le statut de la
+  //      pièce "rapport", ce qui recalcule Pack Situation et Diagnostic.
+
+  var pieces = [
+    { key:'cahier',      name:"Cahier / relevé chantier",       status:'disponible' },
+    { key:'releve',      name:"Relevé contradictoire",          status:'aconfirmer' },
+    { key:'metre',       name:"Métré des travaux",              status:'disponible' },
+    { key:'rapport',     name:"Rapport d'essai",                status:'manquant',
+      impacts:["Conformité non sécurisée","Attachement à vérifier","Situation non prête"] },
+    { key:'attachement', name:"Attachement",                    status:'averifier' },
+    { key:'situation',   name:"Situation + justificatifs",      status:'incomplet' },
+    { key:'plans',       name:"Plans de récolement",            status:'enpreparation' }
+  ];
+
+  var STATUS_LABEL = {
+    disponible:   "Disponible",
+    aconfirmer:   "À confirmer",
+    manquant:     "Manquant",
+    averifier:    "À vérifier",
+    incomplet:    "Incomplet",
+    enpreparation:"En préparation",
+    pret:         "Prêt"
+  };
+  var STATUS_PILLCLASS = {
+    disponible:"ok", aconfirmer:"grey", manquant:"bad",
+    averifier:"warn", incomplet:"warn", enpreparation:"grey", pret:"ok"
+  };
+
+  function pillHTML(status){
+    var cls = STATUS_PILLCLASS[status] || "grey";
+    return '<span class="pill ' + cls + '"><span class="dot"></span>' + STATUS_LABEL[status] + '</span>';
+  }
+
+  // ---- 3-4. Comparaison exigé vs disponible ----
+  function computeCounts(){
+    var disponibles    = pieces.filter(function(p){ return p.status === 'disponible' || p.status === 'pret'; }).length;
+    var aVerifier       = pieces.filter(function(p){ return p.status === 'averifier' || p.status === 'incomplet'; }).length;
+    var manquantes      = pieces.filter(function(p){ return p.status === 'manquant'; }).length;
+    var enPreparation   = pieces.filter(function(p){ return p.status === 'enpreparation'; }).length;
+    return {
+      total: pieces.length,
+      disponibles: disponibles,
+      aVerifier: aVerifier,
+      manquantes: manquantes,
+      enPreparation: enPreparation
+    };
+  }
+
+  // ---- Rendu écran 6 : Diagnostic automatique ----
+  function renderDiagnostic(){
+    var c = computeCounts();
+
+    document.getElementById('diagCounts').innerHTML =
+      '<div class="diag-cell"><span class="num">' + c.total + '</span><span class="lbl">Pièces attendues</span></div>' +
+      '<div class="diag-cell ok"><span class="num">' + c.disponibles + '</span><span class="lbl">Disponibles</span></div>' +
+      '<div class="diag-cell warn"><span class="num">' + c.aVerifier + '</span><span class="lbl">À vérifier</span></div>' +
+      '<div class="diag-cell bad"><span class="num">' + c.manquantes + '</span><span class="lbl">Manquantes / bloquantes</span></div>' +
+      '<div class="diag-cell"><span class="num">' + c.enPreparation + '</span><span class="lbl">En préparation</span></div>';
+
+    var rows = pieces.map(function(p){
+      return '<div class="compare-row"><span class="pname">' + p.name + '</span>' + pillHTML(p.status) + '</div>';
+    }).join('');
+    document.getElementById('diagCompare').innerHTML = rows;
+
+    // ---- 6. Blocage prioritaire généré automatiquement ----
+    var priorityCard = document.getElementById('diagPriority');
+    var blocking = pieces.filter(function(p){ return p.status === 'manquant'; })[0];
+
+    if(blocking){
+      priorityCard.classList.remove('resolved');
+      var impactsHTML = (blocking.impacts || []).map(function(i){ return '<li>' + i + '</li>'; }).join('');
+      priorityCard.innerHTML =
+        '<div class="eyebrow">Blocage prioritaire détecté</div>' +
+        '<div class="pname">Pièce manquante&nbsp;: ' + blocking.name + '</div>' +
+        '<div class="impact-title">Impact</div>' +
+        '<ul class="impact-list">' + impactsHTML + '</ul>' +
+        '<div class="action-txt"><b>Action générée&nbsp;:</b> Identifier le détenteur réel, récupérer le rapport, le vérifier, puis le rattacher au tronçon concerné.</div>';
+    } else {
+      priorityCard.classList.add('resolved');
+      priorityCard.innerHTML =
+        '<div class="eyebrow">Aucun blocage bloquant actif</div>' +
+        '<div class="pname">Rapport d\'essai vérifié et rattaché.</div>' +
+        '<div class="action-txt">Le Pack Situation et la Situation ont été mis à jour automatiquement.</div>';
+    }
+  }
+
+  // ---- Rendu écran 2 : ligne Conformité du tableau des pièces ----
+  function renderTableRow(){
+    var rapport = pieces.filter(function(p){ return p.key === 'rapport'; })[0];
+    var tagClass = { manquant:'manquant', averifier:'averifier', pret:'pret' }[rapport.status] || 'aconfirmer';
+    var tagLabel = { manquant:'Manquant', averifier:'À vérifier', pret:'Fait — rattaché' }[rapport.status] || STATUS_LABEL[rapport.status];
+    document.getElementById('tableConformiteTag').innerHTML =
+      '<span class="tag ' + tagClass + '">' + tagLabel + '</span>';
+    document.getElementById('tableConformiteImpact').textContent =
+      rapport.status === 'pret' ? 'Impact levé' : 'Acceptation technique ralentie';
+  }
+
+  // ---- Rendu écran 3 : fiche blocage ----
+  function renderBlockScreen(){
+    var rapport = pieces.filter(function(p){ return p.key === 'rapport'; })[0];
+    var pillWrap = document.getElementById('blockStatusPill');
+    var actionText = document.getElementById('actionText');
+    var impactValue = document.getElementById('blockImpactValue');
+    var impactList = document.getElementById('blockImpactList');
+    var receiveBtn = document.getElementById('receiveBtn');
+    var verifyBtn = document.getElementById('verifyBtn');
+
+    pillWrap.innerHTML = pillHTML(rapport.status);
+
+    if(rapport.status === 'manquant'){
+      actionText.textContent = "Identifier le détenteur réel, récupérer le rapport, le vérifier, puis le rattacher au tronçon concerné.";
+      impactValue.textContent = "Conformité non sécurisée";
+      impactList.style.display = '';
+      receiveBtn.style.display = '';
+      receiveBtn.disabled = false;
+      receiveBtn.classList.remove('done');
+      receiveBtn.textContent = 'Marquer comme reçu';
+      verifyBtn.style.display = 'none';
+    } else if(rapport.status === 'averifier'){
+      actionText.textContent = "Vérifier le rapport et le rattacher au Pack Situation.";
+      impactValue.textContent = "Attachement à vérifier";
+      impactList.style.display = '';
+      receiveBtn.style.display = '';
+      receiveBtn.disabled = true;
+      receiveBtn.classList.add('done');
+      receiveBtn.textContent = 'Marqué comme reçu ✓';
+      verifyBtn.style.display = '';
+      verifyBtn.disabled = false;
+      verifyBtn.classList.remove('done');
+      verifyBtn.textContent = 'Vérifié et rattaché';
+    } else if(rapport.status === 'pret'){
+      actionText.textContent = "Blocage fermé — aucune action requise.";
+      impactValue.textContent = "Impact levé";
+      impactList.style.display = 'none';
+      receiveBtn.style.display = 'none';
+      verifyBtn.style.display = '';
+      verifyBtn.disabled = true;
+      verifyBtn.classList.add('done');
+      verifyBtn.textContent = 'Vérifié et rattaché ✓';
+    }
+  }
+
+  // ---- Rendu écran 4 : Pack Situation (blocs Conformité + Situation) ----
+  function renderPackSituation(){
+    var rapport = pieces.filter(function(p){ return p.key === 'rapport'; })[0];
+    var conformiteBlock = document.getElementById('conformiteBlock');
+    var conformitePill = document.getElementById('conformitePill');
+    var situationBlock = document.getElementById('situationBlock');
+    var situationPill = document.getElementById('situationPill');
+
+    conformiteBlock.classList.remove('bad','warn','ok','grey');
+    situationBlock.classList.remove('bad','warn','ok','grey');
+
+    if(rapport.status === 'manquant'){
+      conformiteBlock.classList.add('bad');
+      conformitePill.outerHTML = '<span class="pill bad" id="conformitePill"><span class="dot"></span>Bloquant</span>';
+      situationBlock.classList.add('warn');
+      document.getElementById('situationPill').outerHTML = '<span class="pill warn" id="situationPill"><span class="dot"></span>Incomplète</span>';
+    } else if(rapport.status === 'averifier'){
+      conformiteBlock.classList.add('warn');
+      conformitePill.outerHTML = '<span class="pill warn" id="conformitePill"><span class="dot"></span>À compléter</span>';
+      situationBlock.classList.add('warn');
+      document.getElementById('situationPill').outerHTML = '<span class="pill warn" id="situationPill"><span class="dot"></span>Incomplète</span>';
+    } else if(rapport.status === 'pret'){
+      conformiteBlock.classList.add('ok');
+      conformitePill.outerHTML = '<span class="pill ok" id="conformitePill"><span class="dot"></span>Prêt</span>';
+      situationBlock.classList.add('ok');
+      document.getElementById('situationPill').outerHTML = '<span class="pill ok" id="situationPill"><span class="dot"></span>Prête à validation interne</span>';
+    }
+  }
+
+  // ---- Rendu écran 5 : Sortie du sprint ----
+  function renderSortie(){
+    var rapport = pieces.filter(function(p){ return p.key === 'rapport'; })[0];
+    var packPill = document.getElementById('sortiePackPill');
+    var manquantes = document.getElementById('sortiePiecesManquantes');
+
+    if(rapport.status === 'pret'){
+      packPill.innerHTML = '<span class="pill ok"><span class="dot"></span>Prêt</span>';
+      manquantes.textContent = "Aucune — sous réserve de confirmation des pièces à confirmer";
+    } else {
+      packPill.innerHTML = '<span class="pill warn"><span class="dot"></span>Non prêt</span>';
+      manquantes.textContent = "Rapport d'essai (Conformité)";
+    }
+  }
+
+  // ---- Rendu écran 7 : Exigé vs Disponible (carte Rapport d'essai) ----
+  function renderExigeDisponible(){
+    var rapport = pieces.filter(function(p){ return p.key === 'rapport'; })[0];
+    var pillWrap = document.getElementById('edRapportPill');
+    var impact = document.getElementById('edRapportImpact');
+    var action = document.getElementById('edRapportAction');
+    var card = document.getElementById('edRapportCard');
+
+    card.classList.remove('resolved');
+
+    if(rapport.status === 'manquant'){
+      pillWrap.innerHTML = '<span class="pill bad"><span class="dot"></span>Manquant — simulation</span>';
+      impact.textContent = "Conformité non sécurisée dans le scénario";
+      action.textContent = "Identifier le détenteur réel → récupérer le document → vérifier son applicabilité → vérifier son contenu → rattacher au travail concerné";
+    } else if(rapport.status === 'averifier'){
+      pillWrap.innerHTML = '<span class="pill warn"><span class="dot"></span>À vérifier — simulation</span>';
+      impact.textContent = "Conformité en cours de sécurisation — vérification requise";
+      action.textContent = "Vérifier le rapport et le rattacher au Pack Situation";
+    } else if(rapport.status === 'pret'){
+      card.classList.add('resolved');
+      pillWrap.innerHTML = '<span class="pill ok"><span class="dot"></span>Prêt</span>';
+      impact.textContent = "Impact levé — pièce vérifiée et rattachée";
+      action.textContent = "Aucune action requise — blocage fermé";
+    }
+  }
+
+  // ---- Rendu global : appelé à chaque changement d'état ----
+  function renderAll(){
+    renderDiagnostic();
+    renderTableRow();
+    renderBlockScreen();
+    renderPackSituation();
+    renderSortie();
+    renderExigeDisponible();
+  }
+
+  // ---- Navigation entre écrans ----
+  function goToScreen(id){
+    document.querySelectorAll('.screen').forEach(function(el){
+      el.classList.remove('active');
+    });
+    document.getElementById(id).classList.add('active');
+
+    var backBtn = document.getElementById('backBtn');
+    if(id === 's1'){
+      backBtn.classList.remove('show');
+    } else {
+      backBtn.classList.add('show');
+    }
+    window.scrollTo(0,0);
+  }
+
+  // ---- 7. Bouton "Marquer comme reçu" : manquant -> à vérifier ----
+  function markReceived(){
+    var rapport = pieces.filter(function(p){ return p.key === 'rapport'; })[0];
+    if(rapport.status !== 'manquant') return;
+    rapport.status = 'averifier';
+    renderAll();
+    showFlash('Rapport reçu — statut : À vérifier. Pack Situation mis à jour.');
+  }
+
+  // ---- 8-9. Bouton "Vérifié et rattaché" : à vérifier -> prêt, blocage fermé ----
+  function markVerified(){
+    var rapport = pieces.filter(function(p){ return p.key === 'rapport'; })[0];
+    if(rapport.status !== 'averifier') return;
+    rapport.status = 'pret';
+    renderAll();
+    showFlash('Blocage fermé — Pack Situation et Situation mis à jour.');
+  }
+
+  function showFlash(msg){
+    var f = document.getElementById('flash');
+    f.textContent = msg;
+    f.classList.add('show');
+    setTimeout(function(){ f.classList.remove('show'); }, 2600);
+  }
+
+  // ---- Premier rendu au chargement de la démo ----
+  renderAll();
+</script>
+
+</body>
+</html>
